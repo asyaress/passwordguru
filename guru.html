@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cek ID Sekolah</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #111827;
+            --muted: #94a3b8;
+            --text: #e5e7eb;
+            --accent: #22d3ee;
+            --accent-2: #60a5fa;
+            --ring: rgba(34, 211, 238, .35);
+            --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+            --radius: 16px;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg: #f8fafc;
+                --card: #fff;
+                --muted: #475569;
+                --text: #0f172a;
+                --shadow: 0 8px 24px rgba(0, 0, 0, .08);
+                --ring: rgba(37, 99, 235, .2);
+            }
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+            background: radial-gradient(1200px 800px at 20% 0%, rgba(34, 211, 238, .08), transparent),
+                radial-gradient(1200px 800px at 80% 100%, rgba(96, 165, 250, .08), transparent),
+                var(--bg);
+            color: var(--text);
+            min-height: 100svh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
+
+        .wrap {
+            width: 100%;
+            max-width: 520px;
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, .06);
+        }
+
+        h1 {
+            font-size: clamp(20px, 3.5vw, 28px);
+            margin: 0 0 4px;
+            letter-spacing: .2px;
+        }
+
+        .sub {
+            color: var(--muted);
+            font-size: 14px;
+            margin: 0 0 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, .25);
+            background: transparent;
+            color: var(--text);
+            outline: none;
+            font-size: 16px;
+            transition: border-color .2s, box-shadow .2s, transform .02s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 6px var(--ring);
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        button {
+            appearance: none;
+            border: none;
+            cursor: pointer;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            transition: transform .04s, background .2s, opacity .2s;
+            color: #0b1220;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        }
+
+        button:hover {
+            opacity: .95
+        }
+
+        button:active {
+            transform: translateY(1px) scale(.998)
+        }
+
+        .ghost {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid rgba(148, 163, 184, .25);
+        }
+
+        .hint {
+            margin-top: 14px;
+            font-size: 12.5px;
+            color: var(--muted);
+        }
+
+        .toast {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            background: rgba(239, 68, 68, .12);
+            color: #fecaca;
+            border: 1px solid rgba(239, 68, 68, .3);
+            display: none;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        /* ===== JS-only Modal ===== */
+        .modal {
+            position: fixed;
+            inset: 0;
+            padding: 20px;
+            display: grid;
+            place-items: center;
+            background: rgba(2, 6, 23, .6);
+            backdrop-filter: blur(6px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .2s ease;
+            z-index: 50;
+        }
+
+        .modal.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-panel {
+            width: min(92vw, 520px);
+            background: var(--card);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, .08);
+            transform: translateY(8px) scale(.98);
+            opacity: 0;
+            transition: transform .2s, opacity .2s;
+            outline: none;
+        }
+
+        .modal.is-open .modal-panel {
+            transform: none;
+            opacity: 1;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            margin: 0 0 4px;
+            color: var(--muted)
+        }
+
+        .school {
+            font-size: clamp(22px, 4.5vw, 32px);
+            font-weight: 800;
+            letter-spacing: .3px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 4px 0 12px;
+            word-break: break-word;
+        }
+
+        .modal-btns {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        body.modal-open {
+            overflow: hidden;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="wrap" role="main" aria-labelledby="title">
+        <h1 id="title">Cek ID Sekolah</h1>
+        <p class="sub">Masukkan ID (angka) lalu tekan <b>Enter</b> atau klik <b>Cek</b>. Jika cocok, modal akan
+            menampilkan nama sekolah.</p>
+
+        <form id="form" autocomplete="off">
+            <label for="kode">ID Pendaftaran / Kode Siswa</label>
+            <div class="input-row">
+                <input id="kode" name="kode" type="text" inputmode="numeric" pattern="[0-9]*"
+                    placeholder="Contoh: 0084030287" aria-describedby="hint" autofocus />
+                <button type="submit" title="Cek">Cek</button>
+            </div>
+            <div class="actions">
+                <button type="button" class="ghost" id="resetBtn">Reset</button>
+            </div>
+            <p id="hint" class="hint">Tip: Hanya angka akan diproses. Nol di depan tetap dipertahankan.</p>
+            <div id="toast" class="toast" role="status" aria-live="polite">ID tidak dikenali. Coba periksa lagi.</div>
+        </form>
+    </main>
+
+    <!-- JS-only Modal -->
+    <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+        <div class="modal-panel" id="modalPanel" tabindex="-1">
+            <p class="modal-title" id="modalTitle">Ini Username dan Password nya kasih gurumu ya:</p>
+            <div id="school" class="school">—</div>
+            <div class="modal-btns">
+                <button type="button" class="ghost" id="closeBtn">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Pemetaan kode -> sekolah
+        const CODE_TO_SCHOOL = {
+            "0084030287": "smktipratama", "0083785972": "smktipratama",
+            "0079336198": "smkn16samarinda", "0085233836": "smkn16samarinda", "0083173102": "smkn16samarinda",
+            "0089320486": "smkn20samarinda", "0078706376": "smkn20samarinda",
+            "0083304854": "smkypmdiponegoro", "0071908698": "smkypmdiponegoro",
+            "0089048041": "smkn3ppu", "008581894": "smkn3ppu",
+            "0074397665": "smkn1samarinda", "0071748070": "smkn1samarinda",
+        };
+
+        const form = document.getElementById('form');
+        const input = document.getElementById('kode');
+        const toast = document.getElementById('toast');
+
+        // Modal refs
+        const modal = document.getElementById('modal');
+        const modalPanel = document.getElementById('modalPanel');
+        const school = document.getElementById('school');
+        const closeBtn = document.getElementById('closeBtn');
+        let lastFocus = null;
+
+        // ——— Input: hanya digit + auto show jika match
+        input.addEventListener('input', () => {
+            const digitsOnly = input.value.replace(/\D/g, '');
+            if (input.value !== digitsOnly) input.value = digitsOnly;
+            autoShowIfMatch(digitsOnly);
+        });
+
+        function autoShowIfMatch(val) {
+            if (!val) return;
+            const hit = CODE_TO_SCHOOL[val];
+            if (hit) { showSchool(hit); }
+        }
+
+        // ——— Modal helpers (JS-only)
+        function openModal() {
+            lastFocus = document.activeElement;
+            document.body.classList.add('modal-open');
+            modal.classList.add('is-open');
+            modal.setAttribute('aria-hidden', 'false');
+            // Fokus ke panel untuk aksesibilitas
+            setTimeout(() => modalPanel.focus(), 10);
+        }
+
+        function closeModal() {
+            modal.classList.remove('is-open');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('modal-open');
+            // Kembalikan fokus ke elemen sebelumnya
+            if (lastFocus && typeof lastFocus.focus === 'function') {
+                setTimeout(() => lastFocus.focus(), 0);
+            }
+        }
+
+        function showSchool(name) {
+            toast.classList.remove('show');
+            school.textContent = name;
+            openModal();
+        }
+
+        // Submit via tombol/Enter
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = (input.value || '').replace(/\D/g, '');
+            const hit = CODE_TO_SCHOOL[val];
+            if (hit) { showSchool(hit); }
+            else { toast.classList.add('show'); }
+        });
+
+        // Tutup modal (klik luar / tombol / ESC)
+        closeBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+        });
+
+        // Reset
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            input.value = '';
+            toast.classList.remove('show');
+            input.focus();
+        });
+    </script>
+</body>
+
+</html>
